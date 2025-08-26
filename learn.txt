@@ -1,0 +1,147 @@
+  const [url, setUrl] = useState("");
+  const [videoData, setVideoData] = useState(null);
+  const [loading, setLoading] = useState(false);
+
+  const handleDownload = async () => {
+    if (!url) return;
+    setLoading(true);
+
+    try {
+      const response = await fetch("http://127.0.0.1:8000/download/", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ url }), 
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch video data");
+      }
+
+      const data = await response.json();
+      setVideoData(data);
+    } catch (err) {
+      console.error(err);
+      alert("Error fetching video info");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+
+
+
+
+
+
+ <div className="p-6 max-w-xl mx-auto space-y-4">
+      <h1 className="text-2xl font-bold">Video Downloader</h1>
+
+      <input
+        type="text"
+        placeholder="Enter video URL"
+        value={url}
+        onChange={(e) => setUrl(e.target.value)}
+        className="border rounded w-full p-2"
+      />
+
+      <button
+        onClick={handleDownload}
+        disabled={loading}
+        className="bg-blue-600 text-white px-4 py-2 rounded"
+      >
+        {loading ? "Loading..." : "Get Video"}
+      </button>
+
+      {videoData && (
+        <div className="mt-6 space-y-3">
+          <h2 className="text-xl font-semibold">{videoData.title}</h2>
+          <img src={videoData.thumbnail} alt="thumbnail" className="w-64" />
+
+          <div className="space-y-2">
+          {videoData.download_links.map((link, idx) => (
+        <a
+          key={idx}
+          href={link.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block text-blue-500 underline"
+        >
+          {link.format} ({link.ext})
+        </a>
+      ))};
+
+          </div>
+        </div>
+      )}
+    </div>
+
+:root {
+  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  color-scheme: light dark;
+  color: rgba(255, 255, 255, 0.87);
+  background-color: #242424;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+  font-weight: 500;
+  color: #646cff;
+  text-decoration: inherit;
+}
+a:hover {
+  color: #535bf2;
+}
+
+body {
+  margin: 0;
+  display: flex;
+  place-items: center;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+h1 {
+  font-size: 3.2em;
+  line-height: 1.1;
+}
+
+button {
+  border-radius: 8px;
+  border: 1px solid transparent;
+  padding: 0.6em 1.2em;
+  font-size: 1em;
+  font-weight: 500;
+  font-family: inherit;
+  background-color: #1a1a1a;
+  cursor: pointer;
+  transition: border-color 0.25s;
+}
+button:hover {
+  border-color: #646cff;
+}
+button:focus,
+button:focus-visible {
+  outline: 4px auto -webkit-focus-ring-color;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color: #213547;
+    background-color: #ffffff;
+  }
+  a:hover {
+    color: #747bff;
+  }
+  button {
+    background-color: #f9f9f9;
+  }
+}
